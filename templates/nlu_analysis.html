@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NLU Analysis - Financial</title>
+<style>
+    body {
+        margin: 0;
+        font-family: 'Segoe UI', sans-serif;
+        background: linear-gradient(135deg, #e0f7fa, #ffffff); /* light pastel blue/white */
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-height: 100vh;
+        color: #333;
+    }
+
+    header {
+        width: 100%;
+        padding: 25px;
+        text-align: center;
+        font-size: 2em;
+        font-weight: bold;
+        color: #004d40;
+        background: rgba(255,255,255,0.6);
+        backdrop-filter: blur(10px);
+        box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+    }
+
+    main {
+        flex: 1;
+        width: 90%;
+        max-width: 700px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin-top: 40px;
+    }
+
+    .input-panel {
+        width: 100%;
+        background: rgba(255,255,255,0.75);
+        backdrop-filter: blur(12px);
+        padding: 25px;
+        border-radius: 20px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        margin-bottom: 25px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        transition: transform 0.3s;
+    }
+
+    .input-panel:hover {
+        transform: translateY(-3px);
+    }
+
+    textarea {
+        width: 100%;
+        height: 120px;
+        padding: 15px;
+        font-size: 16px;
+        border-radius: 15px;
+        border: 1px solid #ccc;
+        resize: none;
+        outline: none;
+        transition: 0.3s;
+    }
+
+    textarea:focus {
+        border-color: #009688;
+        box-shadow: 0 0 10px rgba(0,150,136,0.3);
+    }
+
+    .buttons {
+        margin-top: 20px;
+        display: flex;
+        gap: 15px;
+    }
+
+    button {
+        padding: 12px 25px;
+        border: none;
+        border-radius: 12px;
+        font-weight: bold;
+        cursor: pointer;
+        font-size: 15px;
+        transition: all 0.3s;
+    }
+
+    .send-btn {
+        background: #009688; /* teal */
+        color: white;
+    }
+
+    .send-btn:hover {
+        background: #00796b;
+        transform: scale(1.05);
+    }
+
+    .back-btn {
+        background: #ff8a65; /* soft coral */
+        color: white;
+    }
+
+    .back-btn:hover {
+        background: #ff7043;
+        transform: scale(1.05);
+    }
+
+    .result-box {
+        width: 100%;
+        background: rgba(255,255,255,0.85);
+        backdrop-filter: blur(12px);
+        padding: 25px;
+        border-radius: 20px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        margin-bottom: 20px;
+        display: none;
+        transition: all 0.3s;
+    }
+
+    .result-box h3 {
+        margin-top: 0;
+        color: #009688;
+        text-align: center;
+        font-size: 1.5em;
+    }
+
+    .result-box p {
+        margin: 8px 0;
+        font-size: 16px;
+    }
+
+    .keywords, .entities {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 5px;
+    }
+
+    .tag {
+        background: #b2dfdb;
+        color: #004d40;
+        padding: 6px 12px;
+        border-radius: 12px;
+        font-size: 14px;
+        box-shadow: 1px 2px 5px rgba(0,0,0,0.1);
+        transition: transform 0.2s;
+    }
+
+    .tag:hover {
+        transform: scale(1.1);
+        background: #80cbc4;
+    }
+
+    @media(max-width: 500px) {
+        .input-panel, .result-box {
+            padding: 15px;
+        }
+
+        textarea {
+            height: 100px;
+        }
+
+        button {
+            padding: 10px 15px;
+            font-size: 14px;
+        }
+    }
+</style>
+</head>
+<body>
+
+<header>NLU Analysis - Financial Text</header>
+
+<main>
+    <div class="input-panel">
+        <textarea id="userInput" placeholder='Enter JSON or text, e.g., {"text":"I want help saving money each month"}'></textarea>
+        <div class="buttons">
+            <button class="send-btn" onclick="analyzeNLU()">Send</button>
+            <button class="back-btn" onclick="goBack()">Back</button>
+        </div>
+    </div>
+
+    <div class="result-box" id="resultBox">
+        <h3>NLU Analysis Result</h3>
+        <p><strong>Sentiment:</strong> <span id="sentiment"></span></p>
+        <p><strong>Keywords:</strong></p>
+        <div class="keywords" id="keywords"></div>
+        <p><strong>Entities:</strong></p>
+        <div class="entities" id="entities"></div>
+    </div>
+</main>
+
+<script>
+function analyzeNLU() {
+    const input = document.getElementById('userInput').value.trim();
+    let text = input;
+
+    try {
+        const json = JSON.parse(input);
+        text = json.text || "";
+    } catch(e){}
+
+    if(!text) {
+        alert("Please enter some text or JSON.");
+        return;
+    }
+
+    const lower = text.toLowerCase();
+
+    // Sentiment
+    let sentiment = "Neutral";
+    if(lower.includes("happy") || lower.includes("good")) sentiment = "Positive";
+    if(lower.includes("worried") || lower.includes("bad") || lower.includes("problem")) sentiment = "Negative";
+    document.getElementById('sentiment').innerText = sentiment;
+
+    // Keywords
+    const words = text.match(/\b(\w+)\b/g) || [];
+    const common = ["i","want","to","my","a","the","and","for","each"];
+    const keywordsList = words.filter(w => !common.includes(w.toLowerCase())).slice(0,6);
+    const keywordsDiv = document.getElementById('keywords');
+    keywordsDiv.innerHTML = "";
+    keywordsList.forEach(k => {
+        const tag = document.createElement('span');
+        tag.className = 'tag';
+        tag.innerText = k;
+        keywordsDiv.appendChild(tag);
+    });
+
+    // Entities
+    const entitiesDiv = document.getElementById('entities');
+    entitiesDiv.innerHTML = "";
+    const entityList = [];
+    if(lower.includes("month")) entityList.push("each month");
+    if(lower.match(/\$\d+/)) entityList.push(text.match(/\$\d+/)[0]);
+    if(entityList.length===0) entityList.push("None");
+    entityList.forEach(e => {
+        const tag = document.createElement('span');
+        tag.className = 'tag';
+        tag.innerText = e;
+        entitiesDiv.appendChild(tag);
+    });
+
+    document.getElementById('resultBox').style.display = "block";
+}
+
+function goBack() {
+    document.getElementById('userInput').value = "";
+    document.getElementById('resultBox').style.display = "none";
+}
+</script>
+
+</body>
+</html>
+
+

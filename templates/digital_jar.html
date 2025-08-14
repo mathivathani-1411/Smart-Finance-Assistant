@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Jar System</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<style>
+    body {
+        font-family: 'Montserrat', sans-serif;
+        margin: 0;
+        background-color: #FEF3C7;
+        color: #10B981;
+    }
+    header {
+        background: linear-gradient(90deg, #10B981, #FBBF24);
+        color: white;
+        padding: 1rem 2rem;
+        text-align: center;
+        font-size: 1.8rem;
+        font-weight: 800;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    .container {
+        max-width: 1200px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+    }
+    .jar-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    .jar {
+        background: white;
+        border-radius: 15px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        transition: transform 0.3s ease;
+    }
+    .jar:hover {
+        transform: translateY(-5px);
+    }
+    .jar h3 {
+        color: #10B981;
+        margin-top: 0;
+        font-size: 1.3rem;
+    }
+    .progress-bar {
+        background: #E5E7EB;
+        border-radius: 10px;
+        overflow: hidden;
+        height: 20px;
+        margin: 1rem 0;
+    }
+    .progress {
+        background: linear-gradient(90deg, #10B981, #34D399);
+        height: 100%;
+        transition: width 0.5s ease;
+    }
+    .amounts {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 1rem;
+    }
+    .current {
+        font-weight: 600;
+        color: #10B981;
+    }
+    .target {
+        font-weight: 600;
+        color: #6B7280;
+    }
+    .add-money {
+        display: flex;
+        gap: 0.5rem;
+        margin-top: 1rem;
+    }
+    .add-money input {
+        flex: 1;
+        padding: 0.5rem;
+        border: 1px solid #D1D5DB;
+        border-radius: 8px;
+    }
+    .add-money button {
+        padding: 0.5rem 1rem;
+        background: #10B981;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+    }
+    .add-money button:hover {
+        background: #059669;
+    }
+    .new-jar {
+        background: white;
+        border-radius: 15px;
+        padding: 2rem;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        margin-bottom: 2rem;
+    }
+    .new-jar h2 {
+        color: #10B981;
+        margin-top: 0;
+    }
+    .form-group {
+        margin-bottom: 1rem;
+    }
+    .form-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+        color: #374151;
+    }
+    .form-group input {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid #D1D5DB;
+        border-radius: 8px;
+        font-size: 1rem;
+    }
+    .create-btn {
+        background: linear-gradient(90deg, #10B981, #FBBF24);
+        color: white;
+        border: none;
+        padding: 0.75rem 2rem;
+        border-radius: 10px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.2s;
+    }
+    .create-btn:hover {
+        transform: translateY(-2px);
+    }
+</style>
+</head>
+<body>
+
+<a href="{{ url_for('index') }}" class="back-btn">← Back to Home</a>
+
+<header>
+    💰 Digital Jar Savings System
+</header>
+
+<div class="container">
+    <div class="new-jar">
+        <h2>Create New Savings Jar</h2>
+        <div class="form-group">
+            <label for="jarName">Jar Name:</label>
+            <input type="text" id="jarName" placeholder="e.g., Emergency Fund, Vacation">
+        </div>
+        <div class="form-group">
+            <label for="jarTarget">Target Amount (₹):</label>
+            <input type="number" id="jarTarget" placeholder="e.g., 50000">
+        </div>
+        <button class="create-btn" onclick="createNewJar()">Create Jar</button>
+    </div>
+
+    <div class="jar-grid">
+        {% for jar in jars %}
+        <div class="jar">
+            <h3>{{ jar.name }}</h3>
+            <div class="progress-bar">
+                <div class="progress" style="width: {{ ((jar.current / jar.target) * 100) | round(2) if jar.target > 0 else 0 }}%"></div>
+            </div>
+            <div class="amounts">
+                <span class="current">₹{{ "{:,.0f}".format(jar.current) }}</span>
+                <span class="target">₹{{ "{:,.0f}".format(jar.target) }}</span>
+            </div>
+            <div class="progress-text">
+                {{ ((jar.current / jar.target) * 100) | round(1) if jar.target > 0 else 0 }}% of target reached
+            </div>
+            <div class="add-money">
+                <input type="number" id="amount-{{ jar.id }}" placeholder="Amount to add">
+                <button onclick="addMoney({{ jar.id }})">Add Money</button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+<script>
+async function createNewJar() {
+    const name = document.getElementById('jarName').value.trim();
+    const target = document.getElementById('jarTarget').value;
+
+    if (!name || !target || target <= 0) {
+        SmartFinance.showAlert('Please enter valid jar name and target amount.', 'error');
+        return;
+    }
+
+    await SmartFinance.createJar(name, target);
+}
+
+async function addMoney(jarId) {
+    const amount = document.getElementById(`amount-${jarId}`).value;
+
+    if (!amount || amount <= 0) {
+        SmartFinance.showAlert('Please enter a valid amount.', 'error');
+        return;
+    }
+
+    await SmartFinance.addMoneyToJar(jarId, amount);
+}
+</script>
+
+</body>
+</html>

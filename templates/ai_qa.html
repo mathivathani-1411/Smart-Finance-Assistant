@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Q&A - Smart Finance Assistant</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<style>
+    body {
+        font-family: 'Poppins', sans-serif;
+        background: linear-gradient(135deg, #457B9D, #F1FAEE);
+        margin: 0;
+        padding: 0;
+        min-height: 100vh;
+    }
+
+    .header {
+        text-align: center;
+        padding: 40px 20px;
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        color: white;
+    }
+
+    .header h1 {
+        margin: 0;
+        font-size: 2.5rem;
+        font-weight: 800;
+    }
+
+    .header p {
+        margin: 10px 0 0;
+        font-size: 1.1rem;
+        opacity: 0.9;
+    }
+
+    .chat-container {
+        max-width: 800px;
+        margin: 20px auto;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        overflow: hidden;
+        height: 500px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .chat-messages {
+        flex: 1;
+        padding: 20px;
+        overflow-y: auto;
+        background: #f8f9fa;
+    }
+
+    .message {
+        margin-bottom: 15px;
+        padding: 12px 16px;
+        border-radius: 12px;
+        max-width: 70%;
+    }
+
+    .message.user {
+        background: #E63946;
+        color: white;
+        margin-left: auto;
+        text-align: right;
+    }
+
+    .message.ai {
+        background: white;
+        color: #333;
+        border: 1px solid #e0e0e0;
+        margin-right: auto;
+    }
+
+    .message.ai::before {
+        content: "🤖 ";
+        font-size: 1.2em;
+    }
+
+    .chat-input {
+        display: flex;
+        padding: 20px;
+        background: white;
+        border-top: 1px solid #e0e0e0;
+    }
+
+    .chat-input input {
+        flex: 1;
+        padding: 12px 16px;
+        border: 1px solid #ddd;
+        border-radius: 25px;
+        font-size: 1rem;
+        outline: none;
+    }
+
+    .chat-input input:focus {
+        border-color: #E63946;
+        box-shadow: 0 0 0 2px rgba(230,57,70,0.2);
+    }
+
+    .chat-input button {
+        margin-left: 10px;
+        padding: 12px 20px;
+        background: #E63946;
+        color: white;
+        border: none;
+        border-radius: 25px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: background 0.3s;
+    }
+
+    .chat-input button:hover {
+        background: #d63946;
+    }
+
+    .chat-input button:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+    }
+
+    .suggestions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 0 20px 20px;
+        background: white;
+    }
+
+    .suggestion {
+        padding: 8px 16px;
+        background: #f8f9fa;
+        border: 1px solid #e0e0e0;
+        border-radius: 20px;
+        cursor: pointer;
+        font-size: 0.9rem;
+        transition: all 0.3s;
+    }
+
+    .suggestion:hover {
+        background: #E63946;
+        color: white;
+        border-color: #E63946;
+    }
+</style>
+</head>
+<body>
+
+<a href="{{ url_for('index') }}" class="back-btn">← Back to Home</a>
+
+<div class="header">
+    <h1>🤖 AI Financial Assistant</h1>
+    <p>Ask me anything about budgeting, saving, investing, or financial planning</p>
+</div>
+
+<div class="chat-container">
+    <div class="chat-messages" id="chatMessages">
+        <div class="message ai">
+            Hello! I'm your AI financial assistant. I can help you with budgeting, saving strategies, investment advice, debt management, and more. What would you like to know?
+        </div>
+    </div>
+
+    <div class="suggestions">
+        <div class="suggestion" onclick="askQuestion('How can I create a budget?')">How can I create a budget?</div>
+        <div class="suggestion" onclick="askQuestion('What are some good saving tips?')">Saving tips</div>
+        <div class="suggestion" onclick="askQuestion('How should I start investing?')">Investment advice</div>
+        <div class="suggestion" onclick="askQuestion('How to manage debt effectively?')">Debt management</div>
+        <div class="suggestion" onclick="askQuestion('How to reduce my expenses?')">Reduce expenses</div>
+    </div>
+
+    <div class="chat-input">
+        <input type="text" id="questionInput" placeholder="Ask me about your finances..." onkeypress="handleKeyPress(event)">
+        <button onclick="sendMessage()" id="sendBtn">Send</button>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+<script>
+async function sendMessage() {
+    const input = document.getElementById('questionInput');
+    const question = input.value.trim();
+
+    if (!question) return;
+
+    const messagesContainer = document.getElementById('chatMessages');
+    const sendBtn = document.getElementById('sendBtn');
+
+    // Add user message
+    addMessage(question, 'user');
+    input.value = '';
+
+    // Disable send button
+    sendBtn.disabled = true;
+    sendBtn.textContent = 'Thinking...';
+
+    try {
+        // Get AI response
+        const response = await SmartFinance.askAI(question);
+        addMessage(response, 'ai');
+    } catch (error) {
+        addMessage('Sorry, I encountered an error. Please try again.', 'ai');
+    }
+
+    // Re-enable send button
+    sendBtn.disabled = false;
+    sendBtn.textContent = 'Send';
+}
+
+function addMessage(text, sender) {
+    const messagesContainer = document.getElementById('chatMessages');
+    const messageDiv = document.createElement('div');
+    messageDiv.className = `message ${sender}`;
+    messageDiv.textContent = text;
+    messagesContainer.appendChild(messageDiv);
+    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+}
+
+function askQuestion(question) {
+    document.getElementById('questionInput').value = question;
+    sendMessage();
+}
+
+function handleKeyPress(event) {
+    if (event.key === 'Enter') {
+        sendMessage();
+    }
+}
+</script>
+
+</body>
+</html>

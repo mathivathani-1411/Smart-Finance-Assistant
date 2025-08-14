@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spending Insights</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+    body {
+        font-family: 'Segoe UI', sans-serif;
+        background: linear-gradient(135deg, #1d2b64, #f8cdda);
+        margin: 0;
+        padding: 0;
+        color: #333;
+    }
+
+    header {
+        background: rgba(255, 255, 255, 0.9);
+        padding: 15px;
+        text-align: center;
+        font-size: 1.8em;
+        font-weight: bold;
+        color: #1d2b64;
+        box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.15);
+    }
+
+    main {
+        max-width: 900px;
+        margin: auto;
+        padding: 20px;
+    }
+
+    .card {
+        background: #fff;
+        padding: 20px;
+        margin-bottom: 20px;
+        border-radius: 12px;
+    }
+
+    /* 4 Different Shadows */
+    .shadow-1 { box-shadow: 2px 4px 8px rgba(0, 0, 0, 0.15); }
+    .shadow-2 { box-shadow: 0px 6px 15px rgba(29, 43, 100, 0.3); }
+    .shadow-3 { box-shadow: inset 0px 2px 6px rgba(0, 0, 0, 0.1); }
+    .shadow-4 { box-shadow: 0px 8px 25px rgba(255, 105, 180, 0.3); }
+
+    label {
+        font-weight: bold;
+        display: block;
+        margin-top: 10px;
+    }
+
+    input {
+        width: calc(100% - 12px);
+        padding: 8px;
+        margin-top: 5px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+    }
+
+    button {
+        margin-top: 15px;
+        padding: 10px 15px;
+        background: #1d2b64;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 1em;
+    }
+    button:hover {
+        background: #163177;
+    }
+
+    canvas {
+        display: block;
+        max-width: 300px; /* Reduced pie chart size */
+        margin: 20px auto;
+    }
+
+    .insight {
+        background: linear-gradient(90deg, #ffecd2, #fcb69f);
+        padding: 10px;
+        margin: 10px 0;
+        border-radius: 8px;
+        font-weight: bold;
+    }
+</style>
+</head>
+<body>
+
+<header>💡 Spending Insights</header>
+
+<main>
+    <!-- Input Form -->
+    <div class="card shadow-1">
+        <h2>Enter Your Spending Details</h2>
+        <div id="categories">
+            <label>Category:</label>
+            <input type="text" placeholder="e.g., Food" class="cat-name">
+            <label>Amount:</label>
+            <input type="number" placeholder="e.g., 2000" class="cat-amount">
+        </div>
+        <button onclick="addCategory()">+ Add Category</button>
+        <button onclick="generateInsights()">Generate Insights</button>
+    </div>
+
+    <!-- Chart Section -->
+    <div class="card shadow-2">
+        <h2>Spending Distribution</h2>
+        <canvas id="spendingChart"></canvas>
+    </div>
+
+    <!-- Insights Section -->
+    <div class="card shadow-4">
+        <h2>Key Insights</h2>
+        <div id="insightList"></div>
+    </div>
+</main>
+
+<script>
+let categoryNames = [];
+let categoryAmounts = [];
+
+function addCategory() {
+    let container = document.getElementById('categories');
+    let nameLabel = document.createElement('label');
+    nameLabel.textContent = "Category:";
+    let nameInput = document.createElement('input');
+    nameInput.type = 'text';
+    nameInput.placeholder = 'e.g., Rent';
+    nameInput.classList.add('cat-name');
+
+    let amountLabel = document.createElement('label');
+    amountLabel.textContent = "Amount:";
+    let amountInput = document.createElement('input');
+    amountInput.type = 'number';
+    amountInput.placeholder = 'e.g., 5000';
+    amountInput.classList.add('cat-amount');
+
+    container.appendChild(nameLabel);
+    container.appendChild(nameInput);
+    container.appendChild(amountLabel);
+    container.appendChild(amountInput);
+}
+
+function generateInsights() {
+    categoryNames = Array.from(document.querySelectorAll('.cat-name')).map(i => i.value);
+    categoryAmounts = Array.from(document.querySelectorAll('.cat-amount')).map(i => parseFloat(i.value) || 0);
+
+    if (categoryNames.length === 0 || categoryAmounts.every(v => v === 0)) {
+        alert('Please enter at least one category with a valid amount.');
+        return;
+    }
+
+    // Chart.js Pie Chart
+    const ctx = document.getElementById('spendingChart').getContext('2d');
+    if (window.spendingChart instanceof Chart) {
+        window.spendingChart.destroy();
+    }
+    window.spendingChart = new Chart(ctx, {
+        type: 'pie',
+        data: {
+            labels: categoryNames,
+            datasets: [{
+                data: categoryAmounts,
+                backgroundColor: [
+                    '#4A90E2', '#50E3C2', '#F5A623', '#D0021B', '#B8E986', '#9013FE'
+                ]
+            }]
+        }
+    });
+
+    // Insights
+    let total = categoryAmounts.reduce((a, b) => a + b, 0);
+    let maxIndex = categoryAmounts.indexOf(Math.max(...categoryAmounts));
+    let minIndex = categoryAmounts.indexOf(Math.min(...categoryAmounts.filter(v => v > 0)));
+
+    let insightHTML = `
+        <div class="insight">📊 Total Spending: ₹${total.toFixed(2)}</div>
+        <div class="insight">💸 Biggest Expense: ${categoryNames[maxIndex]} (₹${categoryAmounts[maxIndex]})</div>
+        <div class="insight">🪙 Least Expense: ${categoryNames[minIndex]} (₹${categoryAmounts[minIndex]})</div>
+        <div class="insight">💡 Tip: Try reducing ${categoryNames[maxIndex]} by 10% to save more.</div>
+    `;
+    document.getElementById('insightList').innerHTML = insightHTML;
+}
+</script>
+
+</body>
+</html>

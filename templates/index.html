@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Finance Assistant</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap');
+html { scroll-behavior: smooth; }
+body { margin: 0; font-family: 'Poppins', sans-serif; overflow-x: hidden; }
+
+/* Navbar */
+nav {
+    position: fixed; top: 0; width: 100%;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 15px 30px; background: rgba(255,255,255,0.94);
+    backdrop-filter: blur(12px); box-shadow: 0 2px 15px rgba(0,0,0,0.1); z-index: 1000;
+    transition: background 0.3s;
+}
+nav.scrolled { background: rgba(44,44,44, 0.94); }
+nav .logo {
+    font-weight: 800; font-size: 1.4rem;
+    background: linear-gradient(90deg, #E63946, #F1FAEE);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    animation: fadeIn 1s ease-out;
+}
+nav .nav-actions {
+    display: flex; align-items: center; gap: 32px;
+}
+nav .nav-links {
+    display: flex; align-items: center; gap: 22px;
+}
+nav .nav-links a {
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 1.05rem;
+    color: #222;
+    padding: 4px 0;
+    transition: transform 0.25s ease, color 0.18s, border-bottom 0.18s;
+    white-space: nowrap;
+    animation: fadeInUp 0.8s ease-out;
+}
+nav .nav-links a:hover {
+    color: #E63946;
+    border-bottom: 2px solid #E63946;
+    transform: scale(1.08);
+}
+nav.scrolled .nav-links a, nav.scrolled .sign-out-btn {
+    color: #fff !important;
+}
+nav.scrolled .nav-links a:hover {
+    color: #F1FAEE;
+    border-bottom: 2px solid #F1FAEE;
+}
+nav .sign-out-btn {
+    padding: 8px 26px;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    border-radius: 25px;
+    border: none;
+    background: linear-gradient(90deg, #E63946, #A8DADC 80%);
+    color: white;
+    cursor: pointer;
+    box-shadow: 0 1px 8px rgba(230,57,70,0.10);
+    transition: background 0.18s, box-shadow 0.20s, color 0.18s, transform 0.2s;
+    white-space: nowrap;
+    letter-spacing: 0.03em;
+    animation: fadeInUp 1s ease-out;
+}
+nav .sign-out-btn:hover {
+    background: linear-gradient(90deg, #E63946, #457B9D 85%);
+    color: #F1FAEE;
+    box-shadow: 0 6px 24px rgba(230,57,70,0.18);
+    transform: translateY(-2px);
+}
+@media (max-width: 700px) {
+    nav { padding: 10px 8px; }
+    nav .logo { font-size: 1.11rem;}
+    nav .nav-links { gap: 12px; }
+    nav .sign-out-btn { padding: 8px 12px; font-size: 0.97rem; }
+    nav .nav-actions { gap: 10px; }
+}
+
+/* Animations */
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fadeInUp { 0% {opacity:0; transform:translateY(15px);} 100% {opacity:1; transform:translateY(0);} }
+
+.hero {
+    text-align: center; padding: 120px 20px 60px;
+    background: #E63946; position: relative; overflow: hidden;
+}
+.title-text {
+    font-size: 3rem; font-weight: 800; margin-bottom: 15px;
+    color: #F1FAEE; animation: fadeInUp 1s ease-out;
+}
+.subtitle-text { font-size: 1.2rem; max-width: 700px; margin: 0 auto; color: #F1FAEE; animation: fadeInUp 1.3s ease-out; }
+.shape { position: absolute; border-radius: 50%; opacity: 0.2; animation: float 6s ease-in-out infinite; }
+.shape1 { width: 150px; height: 150px; top: 10%; left: 80%; background: #F1FAEE; }
+.shape2 { width: 100px; height: 100px; bottom: 20%; left: 10%; background: #F1FAEE; animation-duration: 8s; }
+@keyframes float { 0%,100% { transform: translateY(0px);} 50% { transform: translateY(-25px);} }
+section {
+    min-height: 100vh; padding: 60px 20px;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    text-align: center; position: relative; overflow: hidden;
+}
+section h2 { font-size: 2.5rem; margin-bottom: 20px; font-weight: 800; color: white; animation: fadeInUp 0.8s ease-out; }
+section p { max-width: 700px; font-size: 1.1rem; line-height: 1.6; margin-bottom: 30px; color: #fff; animation: fadeInUp 1.2s ease-out; }
+#budget h2, #budget p, #insights h2, #insights p { color: #000 !important; }
+.section-btn {
+    padding: 15px 35px; font-size: 1.1rem; font-weight: 600;
+    border: 2px solid white; border-radius: 12px; cursor: pointer; color: white;
+    background: rgba(0,0,0,0.3); transition: transform 0.25s, box-shadow 0.25s;
+    text-decoration: none; display: inline-block;
+}
+.section-btn:hover { transform: translateY(-5px); box-shadow: 0 12px 25px rgba(0,0,0,0.25); }
+#budget { background: #F1FAEE; }
+#insights { background: #A8DADC; }
+#aiqa { background: #457B9D; color: #F1FAEE; }
+#nlu { background: #1D3557; color: #F1FAEE; }
+footer { text-align:center; padding:20px; background:#E63946; color:white; font-weight:600; }
+</style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav>
+    <div class="logo">SmartFinance</div>
+    <div class="nav-actions">
+      <div class="nav-links">
+        <a href="{{ url_for('digital_jar') }}">Digital Jar</a>
+        <a href="{{ url_for('spending_calendar') }}">Spending Calendar</a>
+        <a href="{{ url_for('track_habits') }}">Track Your Habit</a>
+      </div>
+      <button class="sign-out-btn" onclick="alert('Signed Out!')">Sign Out</button>
+    </div>
+</nav>
+
+<!-- Hero -->
+<div class="hero">
+    <div class="title-text">💰 Smart Finance Assistant</div>
+    <div class="subtitle-text">Your personal AI-powered financial strategist — get budget insights, track spending, and make data-driven money decisions with ease.</div>
+    <div class="shape shape1"></div>
+    <div class="shape shape2"></div>
+</div>
+
+<section id="budget">
+    <h2>📊 Budget Summary</h2>
+    <p>Get a clear breakdown of your income and expenses, visualize your cash flow, and identify savings opportunities with real-time budget tracking.</p>
+    <a href="{{ url_for('budget_summary') }}" class="section-btn">Open Budget Summary</a>
+</section>
+
+<section id="insights">
+    <h2>💡 Spending Insights</h2>
+    <p>Discover patterns in your spending, learn where your money goes, and get AI-powered suggestions to optimize your financial habits.</p>
+    <a href="{{ url_for('spending_insights') }}" class="section-btn">View Spending Insights</a>
+</section>
+
+<section id="aiqa">
+    <h2>🤖 AI Q&A</h2>
+    <p>Ask anything about your finances and get instant, accurate, and personalized answers — powered by advanced natural language processing.</p>
+    <a href="{{ url_for('ai_qa') }}" class="section-btn">Ask AI Questions</a>
+</section>
+
+<section id="nlu">
+    <h2>🧠 NLU Analysis</h2>
+    <p>Process financial data in multiple languages with Natural Language Understanding — making your money management globally accessible.</p>
+    <a href="{{ url_for('nlu_analysis') }}" class="section-btn">Analyze with NLU</a>
+</section>
+
+<!-- Footer -->
+<footer>
+    © 2025 Smart Finance Assistant — Designed to make your money work smarter, not harder.
+</footer>
+
+<script>
+window.addEventListener('scroll', () => {
+    const nav = document.querySelector('nav');
+    if (window.scrollY > 50) nav.classList.add('scrolled');
+    else nav.classList.remove('scrolled');
+});
+</script>
+</body>
+</html>
